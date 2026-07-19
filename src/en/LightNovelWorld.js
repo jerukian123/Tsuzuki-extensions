@@ -83,7 +83,29 @@ function parseNovel(url) {
     var genreEls = doc.select('.genre-tags span.genre-tag');
     info.genres = genreEls.map(function(el) { return el.text().trim(); });
 
-    info.chapters = [];
+    var allRows = [];
+    var chapPage = 1;
+    var PAGE_SIZE = 50;
+    while (true) {
+        var chaptersDoc = GETDocument(url + 'chapters/?page=' + chapPage);
+        var rows = chaptersDoc.select('.chapter-card');
+        allRows = allRows.concat(rows);
+        if (rows.length < PAGE_SIZE) break;
+        chapPage++;
+    }
+
+    info.chapters = allRows.map(function(row, i) {
+        var ch = NovelChapter();
+        var numEl = row.selectFirst('.chapter-number');
+        var chapterNumber = numEl ? numEl.text().trim() : String(i + 1);
+        ch.link = url + 'chapter/' + chapterNumber + '/';
+        var titleEl = row.selectFirst('.chapter-info h3.chapter-title');
+        ch.title = titleEl ? titleEl.text().trim() : '';
+        var timeEl = row.selectFirst('.chapter-info p.chapter-time');
+        ch.releaseDate = timeEl ? timeEl.text().trim() : null;
+        ch.order = i;
+        return ch;
+    });
 
     return info;
 }
