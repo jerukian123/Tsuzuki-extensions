@@ -109,3 +109,11 @@ function parseNovel(url) {
 
     return info;
 }
+
+function getPassage(url) {
+    var doc = GETDocument(url);
+    var content = doc.selectFirst('#chapterText');
+    if (!content) throw new Error('Chapter content not found at: ' + url);
+    content.select('script, style, .chapter-ad-container').remove();
+    return content.html();
+}
