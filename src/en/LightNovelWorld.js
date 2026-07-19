@@ -114,6 +114,6 @@ function getPassage(url) {
     var doc = GETDocument(url);
     var content = doc.selectFirst('#chapterText');
     if (!content) throw new Error('Chapter content not found at: ' + url);
-    content.select('script, style, .chapter-ad-container').remove();
-    return content.html();
+    var paragraphs = content.select('p');
+    return paragraphs.map(function(p) { return '<p>' + p.html() + '</p>'; }).join('');
 }
