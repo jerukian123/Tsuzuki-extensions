@@ -44,3 +44,46 @@ function search(data) {
     var doc = GETDocument(BASE + '/search/?q=' + encodeURIComponent(query) + '&page=' + page);
     return parseCards(doc);
 }
+
+function statusFromLabel(label) {
+    var s = (label || '').toUpperCase();
+    if (s.includes('ONGOING'))   return 1;
+    if (s.includes('COMPLETED')) return 2;
+    if (s.includes('HIATUS'))    return 3;
+    if (s.includes('DROPPED') || s.includes('ABANDONED')) return 4;
+    return 0;
+}
+
+function parseNovel(url) {
+    var doc = GETDocument(url);
+
+    var info = NovelInfo();
+    info.link = url;
+
+    var titleEl = doc.selectFirst('h1.novel-title');
+    info.title = titleEl ? titleEl.text().trim() : '';
+
+    var coverEl = doc.selectFirst('img.novel-cover');
+    if (coverEl) {
+        var coverSrc = coverEl.attr('src');
+        info.coverURL = coverSrc ? (coverSrc.startsWith('http') ? coverSrc : BASE + coverSrc) : null;
+    } else {
+        info.coverURL = null;
+    }
+
+    var authorEl = doc.selectFirst('.novel-author .author-link');
+    info.author = authorEl ? authorEl.text().trim() : null;
+
+    var descEl = doc.selectFirst('.summary-section .summary-content');
+    info.description = descEl ? descEl.html() : null;
+
+    var statusEl = doc.selectFirst('.status-badge');
+    info.status = statusFromLabel(statusEl ? statusEl.text().trim() : '');
+
+    var genreEls = doc.select('.genre-tags span.genre-tag');
+    info.genres = genreEls.map(function(el) { return el.text().trim(); });
+
+    info.chapters = [];
+
+    return info;
+}
