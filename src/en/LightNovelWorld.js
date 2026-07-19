@@ -83,11 +83,12 @@ function parseNovel(url) {
     var genreEls = doc.select('.genre-tags span.genre-tag');
     info.genres = genreEls.map(function(el) { return el.text().trim(); });
 
+    var novelBase = url.endsWith('/') ? url : url + '/';
     var allRows = [];
     var chapPage = 1;
     var PAGE_SIZE = 50;
     while (true) {
-        var chaptersDoc = GETDocument(url + 'chapters/?page=' + chapPage);
+        var chaptersDoc = GETDocument(novelBase + 'chapters/?page=' + chapPage);
         var rows = chaptersDoc.select('.chapter-card');
         allRows = allRows.concat(rows);
         if (rows.length < PAGE_SIZE) break;
@@ -98,7 +99,7 @@ function parseNovel(url) {
         var ch = NovelChapter();
         var numEl = row.selectFirst('.chapter-number');
         var chapterNumber = numEl ? numEl.text().trim() : String(i + 1);
-        ch.link = url + 'chapter/' + chapterNumber + '/';
+        ch.link = novelBase + 'chapter/' + chapterNumber + '/';
         var titleEl = row.selectFirst('.chapter-info h3.chapter-title');
         ch.title = titleEl ? titleEl.text().trim() : '';
         var timeEl = row.selectFirst('.chapter-info p.chapter-time');
@@ -114,6 +115,9 @@ function getPassage(url) {
     var doc = GETDocument(url);
     var content = doc.selectFirst('#chapterText');
     if (!content) throw new Error('Chapter content not found at: ' + url);
+    // Only <p> tags are selected (not a blacklist of ad/script elements) because the app's
+    // DOMBridge has no remove() method; non-<p> structural content (e.g. <hr>, <blockquote>)
+    // is intentionally dropped as a side effect.
     var paragraphs = content.select('p');
     return paragraphs.map(function(p) { return '<p>' + p.html() + '</p>'; }).join('');
 }
