@@ -19,16 +19,6 @@
       "libVer": "1.0.0",
       "imageURL": "https://novelfire.net/apple-touch-icon.png",
       "md5": null
-    },
-    {
-      "id": 3,
-      "name": "Light Novel World",
-      "fileName": "LightNovelWorld",
-      "lang": "en",
-      "ver": "1.0.0",
-      "libVer": "1.0.0",
-      "imageURL": "https://lightnovelworld.org/static/favicon.svg",
-      "md5": null
     }
   ]
 }
