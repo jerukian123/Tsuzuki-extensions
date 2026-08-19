@@ -19,6 +19,16 @@
       "libVer": "1.0.0",
       "imageURL": "https://novelfire.net/apple-touch-icon.png",
       "md5": null
+    },
+    {
+      "id": 3,
+      "name": "Chikari",
+      "fileName": "Chikari",
+      "lang": "en",
+      "ver": "1.0.0",
+      "libVer": "1.0.0",
+      "imageURL": "https://chikari.moe/apple-touch-icon.png",
+      "md5": null
     }
   ]
 }
